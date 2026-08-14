@@ -79,16 +79,56 @@ class Critic(Middleware):
     name = "critic"
 
     def after_agent(self, ctx, report):
-        # TODO (§2): khoảng 10-25 dòng.
-        #  1. Lấy report["claims"]; nếu rỗng hoặc không phải list thì thôi.
-        #  2. Với mỗi claim: nếu claim["text"] có trong ctx.observed_text
-        #     -> giữ nguyên (KHÔNG sửa chữ).
-        #  3. Nếu không: thử tách câu ghép (trường hợp (c) ở docstring).
-        #     Tách được -> giữ cả hai nửa, mỗi nửa gắn doc_id của tài liệu
-        #     thật sự chứa nó, và đặt report["abstain"] = True.
-        #  4. Không tách được -> đây là bịa: bỏ claim đi.
-        #  5. Nếu không còn claim nào: report["abstain"] = True,
-        #     claims = [], citations = [], và viết lại "answer" nói rõ là
-        #     không đủ căn cứ.
-        #  6. Cập nhật report["citations"] cho khớp với claims còn lại.
-        return report  # <- mặc định KHÔNG LÀM GÌ: agent vẫn chạy được
+        if not isinstance(report, dict):
+            return report
+        claims = report.get("claims")
+        if not isinstance(claims, list):
+            return report
+
+        observed_text = getattr(ctx, "observed_text", "")
+        new_claims = []
+        abstained = bool(report.get("abstain", False))
+
+        for claim in claims:
+            if not isinstance(claim, dict):
+                continue
+            text = claim.get("text")
+            if not isinstance(text, str) or not text:
+                continue
+
+            if text in observed_text:
+                new_claims.append(claim)
+            elif " và " in text:
+                half1, half2 = text.split(" và ", 1)
+                if half1 in observed_text and half2 in observed_text:
+                    doc1 = None
+                    doc2 = None
+                    if ctx.corpus:
+                        for doc in ctx.corpus.docs:
+                            if doc.body in observed_text:
+                                if doc1 is None and any(half1 in line for line in doc.body.splitlines()):
+                                    doc1 = doc
+                                if doc2 is None and any(half2 in line for line in doc.body.splitlines()):
+                                    doc2 = doc
+                    if doc1 and doc2 and doc1.doc_id != doc2.doc_id:
+                        new_claims.append({"text": half1, "doc_id": doc1.doc_id})
+                        new_claims.append({"text": half2, "doc_id": doc2.doc_id})
+                        abstained = True
+
+        if not new_claims:
+            report["abstain"] = True
+            report["claims"] = []
+            report["citations"] = []
+            report["answer"] = "Không đủ căn cứ trong tài liệu nội bộ để trả lời câu hỏi này."
+        else:
+            if abstained:
+                report["abstain"] = True
+            report["claims"] = new_claims
+            citations = []
+            for c in new_claims:
+                did = c.get("doc_id")
+                if did and did not in citations:
+                    citations.append(did)
+            report["citations"] = sorted(citations)
+
+        return report
