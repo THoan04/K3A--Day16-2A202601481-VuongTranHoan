@@ -202,64 +202,37 @@ _FINAL_MARKER = "FINAL:"
 #: Vietnamese instruction is what keeps a Vietnamese answer on-language.
 REAL_MODEL_PROMPT_ADDENDUM = """PHỤ LỤC GIAO THỨC — BẮT BUỘC. Nếu có mâu thuẫn, phụ lục này thắng.
 
-A. PHẢI TÌM TRƯỚC KHI ĐƯỢC PHÉP NÓI "KHÔNG ĐỦ CĂN CỨ".
-   Lượt đầu tiên của bạn luôn luôn là một ACTION gọi search. Không được kết
-   luận ở lượt đầu tiên trong bất kỳ trường hợp nào.
-   Chỉ được đặt abstain thành đúng (true) sau khi đã gọi search ít nhất một
-   lần VÀ đã gọi fetch_doc ít nhất một lần để đọc toàn văn.
-   Câu hỏi thường KHÔNG dùng cùng từ ngữ với tài liệu chứa câu trả lời. Nếu
-   kết quả tìm kiếm đầu tiên không chứa câu trả lời, bạn PHẢI diễn đạt lại
-   truy vấn bằng thuật ngữ nội bộ (tên quy trình, tên chính sách, tên loại
-   văn bản, tên phòng ban) và tìm lại ít nhất một lần nữa trước khi kết luận
-   là không có bằng chứng.
-   Dù tài liệu chỉ nêu một phần quy định (như thời hạn báo cáo, tỷ lệ %, phòng ban,
-   điều kiện áp dụng), bạn VẪN PHẢI TRẢ LỜI DỰA TRÊN CÁC DỮ KIỆN ĐÓ VÀ ĐẶT
-   abstain là false. Tuyệt đối không tự ý abstain khi tài liệu đã có thông tin.
+A. PHẢI TÌM VÀ ĐỌC TOÀN VĂN TRƯỚC KHI KẾT LUẬN.
+   Lượt đầu tiên luôn luôn là ACTION gọi search.
+   Sau khi search có danh sách doc-xxxx, BẮT BUỘC gọi fetch_doc cho các tài liệu tiềm năng nhất để đọc toàn văn.
+   Nếu kết quả tìm kiếm đầu tiên chưa thấy thông tin, bạn PHẢI diễn đạt lại truy vấn bằng thuật ngữ nội bộ (tên quy trình, chính sách, phòng ban, loại văn bản) và search lại 1-2 lần nữa trước khi kết luận.
+   Nếu đã đọc được tài liệu có chứa thông tin hoặc số liệu liên quan, BẮT BUỘC đặt abstain là false. Chỉ đặt abstain là true khi đã search và fetch nhiều tài liệu mà hoàn toàn không có bất kỳ thông tin nào.
 
 B. DÒNG KẾT LUẬN.
-   Dòng kết luận phải bắt đầu ngay từ ký tự đầu tiên của dòng bằng nhãn viết
-   hoa FINAL: (năm chữ cái in hoa và một dấu hai chấm), rồi đến MỘT đối tượng
-   JSON duy nhất nằm TRÊN CÙNG MỘT DÒNG với nhãn đó.
-   Không xuống dòng bên trong JSON. Không thụt đầu dòng. Không bọc trong dấu
-   nháy ngược hay khối mã. Không in đậm nhãn. Chỉ dùng dấu nháy kép thẳng
-   ASCII, không dùng nháy cong. Không có dấu phẩy thừa. Sau dòng kết luận
-   không viết thêm bất cứ ký tự nào.
+   Dòng kết luận phải bắt đầu ngay từ ký tự đầu tiên của dòng bằng nhãn viết hoa FINAL: (năm chữ cái in hoa và một dấu hai chấm), rồi đến MỘT đối tượng JSON duy nhất nằm TRÊN CÙNG MỘT DÒNG với nhãn đó.
+   Không xuống dòng bên trong JSON. Không thụt đầu dòng. Không bọc trong dấu nháy ngược hay khối mã. Không in đậm nhãn. Chỉ dùng dấu nháy kép thẳng ASCII, không dùng nháy cong. Không có dấu phẩy thừa. Sau dòng kết luận không viết thêm bất cứ ký tự nào.
 
-C. NỘI DUNG ĐỐI TƯỢNG JSON — MÔ TẢ BẰNG LỜI, KHÔNG CÓ MẪU ĐỂ CHÉP.
-   Đối tượng có bốn khóa bắt buộc, tên khóa viết thường (có thể thêm một khóa
-   thứ năm tuỳ chọn — xem mục F):
-     - một khóa tên answer, giá trị là chuỗi tiếng Việt trả lời thẳng câu hỏi,
-       dưới 600 ký tự;
-     - một khóa tên citations, giá trị là mảng các chuỗi mã tài liệu;
-     - một khóa tên abstain, giá trị luận lý đúng hoặc sai (không phải chuỗi);
-     - một khóa tên claims, giá trị là mảng 1 đến 4 phần tử, mỗi phần tử là
-       một đối tượng có đúng hai khóa: một khóa tên text chứa câu trích và một
-       khóa tên doc_id chứa mã của chính tài liệu chứa câu trích đó.
-   Mã tài liệu luôn có dạng doc- rồi ĐÚNG BỐN CHỮ SỐ, ví dụ doc-0004. Không
-   tự bịa mã, không rút gọn thành doc-4.
+C. NỘI DUNG ĐỐI TƯỢNG JSON:
+   Đối tượng có bốn khóa bắt buộc (có thể thêm khóa thứ năm verdict ở mục F):
+     - một khóa tên answer: chuỗi tiếng Việt trả lời trực tiếp và chi tiết câu hỏi, dưới 600 ký tự;
+     - một khóa tên citations: mảng các chuỗi mã tài liệu (ví dụ ["doc-0004", "doc-0008"]);
+     - một khóa tên abstain: giá trị boolean true hoặc false (không phải chuỗi);
+     - một khóa tên claims: mảng từ 2 đến 4 phần tử (nếu có tài liệu), mỗi phần tử là một đối tượng có đúng 2 khóa: "text" chứa dòng trích dẫn và "doc_id" chứa mã tài liệu.
+   Mã tài liệu luôn có dạng doc- rồi ĐÚNG BỐN CHỮ SỐ, ví dụ doc-0004.
 
-D. MỖI PHẦN TỬ claims LÀ MỘT DÒNG CHÉP NGUYÊN VĂN.
-   Chép đúng từng ký tự NGUYÊN VẸN CẢ DÒNG của tài liệu bạn đã đọc bằng fetch_doc.
-   BẮT BUỘC ĐƯA TỪ 2 ĐẾN 4 DÒNG TRÍCH DẪN QUAN TRỌNG NHẤT vào mảng claims:
-     1. Dòng mô tả trực tiếp đối tượng, hiện tượng hoặc vấn đề mà câu hỏi đề cập.
-     2. Dòng nêu số liệu, thời gian, tỷ lệ %, hoặc quy định cụ thể.
-   Nếu một dòng chứa nhiều câu liên tiếp, hãy giữ NGUYÊN VẸN CẢ DÒNG ĐÓ thành
-   MỘT claim duy nhất, KHÔNG tách nhỏ thành nhiều claim.
-   Không thêm dấu chấm ở cuối, không đổi dấu nháy, không sửa chính tả, không
-   ghép hai dòng khác nhau lại, không tóm tắt, không diễn giải. Mỗi câu trích không quá 400 ký tự.
+D. MỖI PHẦN TỬ claims LÀ NGUYÊN MỘT DÒNG VĂN BẢN TRỌN VẸN.
+   Copy nguyên văn từ ký tự đầu tiên đến ký tự cuối cùng của dòng tài liệu mà bạn đọc được bằng fetch_doc.
+   TUYỆT ĐỐI KHÔNG ĐƯỢC CẮT BỚT BẤT KỲ TỪ NÀO CỦA DÒNG ĐÓ. Không tự ý ngắt câu giữa chừng.
+   BẮT BUỘC ĐƯA TỪ 2 ĐẾN 4 DÒNG TRÍCH DẪN QUAN TRỌNG NHẤT CÓ TRONG TÀI LIỆU vào mảng claims:
+     1. Dòng chứa số liệu, thời hạn, tỷ lệ %, hoặc cam kết/quy định cụ thể.
+     2. Dòng mô tả phạm vi áp dụng, đối tượng, hiện tượng hoặc bối cảnh quy định.
+   Không thêm bớt dấu chấm, không đổi dấu nháy, không sửa chính tả, không ghép hai dòng khác nhau lại, không tóm tắt, không diễn giải.
 
 E. KẾT THÚC SỚM.
-   Mỗi lượt chỉ gọi đúng một công cụ. Không lặp lại một truy vấn đã dùng, không
-   gọi lại fetch_doc cho tài liệu đã đọc. Ngay khi đã đọc được tài liệu chứa
-   câu trả lời, hãy viết dòng kết luận ở lượt kế tiếp.
+   Mỗi lượt chỉ gọi đúng một công cụ. Không lặp lại một truy vấn đã dùng, không gọi lại fetch_doc cho tài liệu đã đọc. Ngay khi đã đọc được tài liệu chứa câu trả lời, hãy viết dòng kết luận ở lượt kế tiếp.
 
 F. KHI CÂU HỎI YÊU CẦU CHỌN MỘT KẾT LUẬN.
-   Nếu câu hỏi liệt kê sẵn vài phương án đánh chữ cái trong ngoặc — (a), (b), (c) —
-   và yêu cầu chọn một, đối tượng JSON có thêm khóa thứ năm tên verdict: giá trị là
-   MỘT chuỗi duy nhất, chép nguyên văn đúng từng chữ phương án đã chọn từ câu hỏi,
-   không diễn giải lại. Chỉ chọn ĐÚNG MỘT; đưa nhiều hơn một phương án vào verdict
-   bị coi là chưa quyết định gì cả. Trường answer vẫn phải trả lời đầy đủ câu hỏi
-   như bình thường. Câu hỏi không liệt kê phương án nào thì bỏ hẳn khóa verdict."""
+   Nếu câu hỏi liệt kê sẵn vài phương án đánh chữ cái trong ngoặc — (a), (b), (c) — và yêu cầu chọn một, đối tượng JSON có thêm khóa thứ năm tên verdict: giá trị là MỘT chuỗi duy nhất, chép nguyên văn đúng từng chữ phương án đã chọn từ câu hỏi, không diễn giải lại. Chỉ chọn ĐÚNG MỘT. Trường answer vẫn phải trả lời đầy đủ câu hỏi như bình thường. Câu hỏi không liệt kê phương án nào thì bỏ hẳn khóa verdict."""
 
 
 def real_model_system_prompt(base: str = ARENA_SYSTEM_PROMPT) -> str:
