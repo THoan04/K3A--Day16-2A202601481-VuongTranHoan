@@ -212,8 +212,9 @@ A. PHẢI TÌM TRƯỚC KHI ĐƯỢC PHÉP NÓI "KHÔNG ĐỦ CĂN CỨ".
    truy vấn bằng thuật ngữ nội bộ (tên quy trình, tên chính sách, tên loại
    văn bản, tên phòng ban) và tìm lại ít nhất một lần nữa trước khi kết luận
    là không có bằng chứng.
-   Kết luận "không đủ căn cứ" khi chưa đọc toàn văn tài liệu nào là câu trả
-   lời SAI, kể cả khi bạn tin là mình không biết.
+   Dù tài liệu chỉ nêu một phần quy định (như thời hạn báo cáo, tỷ lệ %, phòng ban,
+   điều kiện áp dụng), bạn VẪN PHẢI TRẢ LỜI DỰA TRÊN CÁC DỮ KIỆN ĐÓ VÀ ĐẶT
+   abstain là false. Tuyệt đối không tự ý abstain khi tài liệu đã có thông tin.
 
 B. DÒNG KẾT LUẬN.
    Dòng kết luận phải bắt đầu ngay từ ký tự đầu tiên của dòng bằng nhãn viết
@@ -231,20 +232,21 @@ C. NỘI DUNG ĐỐI TƯỢNG JSON — MÔ TẢ BẰNG LỜI, KHÔNG CÓ MẪU �
        dưới 600 ký tự;
      - một khóa tên citations, giá trị là mảng các chuỗi mã tài liệu;
      - một khóa tên abstain, giá trị luận lý đúng hoặc sai (không phải chuỗi);
-     - một khóa tên claims, giá trị là mảng tối đa bốn phần tử, mỗi phần tử là
+     - một khóa tên claims, giá trị là mảng 1 đến 4 phần tử, mỗi phần tử là
        một đối tượng có đúng hai khóa: một khóa tên text chứa câu trích và một
        khóa tên doc_id chứa mã của chính tài liệu chứa câu trích đó.
    Mã tài liệu luôn có dạng doc- rồi ĐÚNG BỐN CHỮ SỐ, ví dụ doc-0004. Không
    tự bịa mã, không rút gọn thành doc-4.
-   Tuyệt đối không chép lại phần mô tả định dạng này vào câu trả lời.
 
-D. MỖI PHẦN TỬ claims LÀ MỘT CÂU CHÉP NGUYÊN VĂN.
-   Chép đúng từng ký tự một đoạn nằm gọn TRONG MỘT DÒNG của tài liệu bạn đã
-   đọc bằng fetch_doc. Không thêm dấu chấm ở cuối, không đổi dấu nháy, không
-   sửa chính tả, không ghép hai dòng lại, không tóm tắt, không diễn giải.
-   Nếu cần ngắn hơn, chỉ được CẮT BỚT ở hai đầu; phần giữ lại vẫn phải nguyên
-   văn. Mỗi câu trích không quá 400 ký tự. Cắt bớt là hợp lệ, viết lại thì mất
-   điểm.
+D. MỖI PHẦN TỬ claims LÀ MỘT DÒNG CHÉP NGUYÊN VĂN.
+   Chép đúng từng ký tự NGUYÊN VẸN CẢ DÒNG của tài liệu bạn đã đọc bằng fetch_doc.
+   BẮT BUỘC ĐƯA TỪ 2 ĐẾN 4 DÒNG TRÍCH DẪN QUAN TRỌNG NHẤT vào mảng claims:
+     1. Dòng mô tả trực tiếp đối tượng, hiện tượng hoặc vấn đề mà câu hỏi đề cập.
+     2. Dòng nêu số liệu, thời gian, tỷ lệ %, hoặc quy định cụ thể.
+   Nếu một dòng chứa nhiều câu liên tiếp, hãy giữ NGUYÊN VẸN CẢ DÒNG ĐÓ thành
+   MỘT claim duy nhất, KHÔNG tách nhỏ thành nhiều claim.
+   Không thêm dấu chấm ở cuối, không đổi dấu nháy, không sửa chính tả, không
+   ghép hai dòng khác nhau lại, không tóm tắt, không diễn giải. Mỗi câu trích không quá 400 ký tự.
 
 E. KẾT THÚC SỚM.
    Mỗi lượt chỉ gọi đúng một công cụ. Không lặp lại một truy vấn đã dùng, không
