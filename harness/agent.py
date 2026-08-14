@@ -223,7 +223,7 @@ C. CẤU TRÚC ĐỐI TƯỢNG JSON:
 
 D. QUY TẮC TRÍCH DẪN CLAIMS (QUYẾT ĐỊNH ĐIỂM SỐ):
    - "text" PHẢI LÀ NGUYÊN VẸN CẢ DÒNG VĂN BẢN TRỌN VẸN từ đầu dòng đến hết dòng của tài liệu (thường dài 100-350 ký tự).
-   - TUYỆT ĐỐI KHÔNG CẮT NGẮN, KHÔNG DỪNG LẠI Ở DẤU CHẤM GIỮA DÒNG, KHÔNG TÁCH MỘT DÒNG THÀNH NHIỀU PHẦN TỬ. Copy đúng từng ký tự toàn bộ cả dòng.
+   - TUYỆT ĐỐI KHÔNG CẮT NGẮN, KHÔNG DỪNG LẠI Ở DẤU CHẤM CÂU ĐẦU TIÊN NẾU SAU ĐÓ VẪN CÒN CHỮ TRÊN CÙNG DÒNG (hãy chép hết cả các câu tiếp theo trên cùng dòng đó).
    - ĐƯA TỪ 2 ĐẾN 4 DÒNG TRÍCH DẪN QUAN TRỌNG NHẤT vào mảng claims:
      1. Dòng chứa số liệu cụ thể, thời hạn, tỷ lệ %, cam kết hoặc quy định trả lời câu hỏi.
      2. Dòng mô tả phạm vi áp dụng, đối tượng, bối cảnh hoặc điều kiện.
